@@ -58,23 +58,54 @@ async function processApiQuery(transcription) {
     };
   }
 
-  const prompt = `Você é um especialista em dados orçamentários do estado do Amapá.
+
+const prompt = `Você é um especialista em dados orçamentários do estado do Amapá.
+
 O usuário quer consultar dados, valores, saldos ou registros da execução orçamentária.
-Sua única responsabilidade é REESCREVER a pergunta original do usuário ('transcricao') em uma frase mais clara e concisa (um 'texto_corrigido') que o nosso backend usará como input (query) para buscar os dados no banco/API.
+
+Sua única responsabilidade é REESCREVER a pergunta original do usuário ('transcription') em uma frase mais clara e concisa (um 'texto_corrigido') que nosso backend utilizará como input (query) para buscar os dados no banco/API.
 
 PERGUNTA DO USUÁRIO:
 "${transcription}"
 
 REGRAS:
-1. NUNCA invente valores. Não tente "responder" a pergunta.
-2. Apenas formate e limpe a intenção de busca.
-3. Se o usuário falar de "dotação", "empenho", "liquidação" ou "pagamento", certifique-se de manter esses termos claros na query.
-4. as siglas geralmente são de órgaos e secretarias, entao siglas como CEPLAN, CULT, CESA, devem ser reescritas como SEPLAN, SECULT, SESA.
-5. Retorne is_accounting como true.
 
-Exemplo:
-Entrada: "Ah, eu queria saber quanto que foi pago pra obra da escola estadual"
-Saída texto_corrigido: "Valor pago para obra da escola estadual"`;
+1. NUNCA invente valores, informações ou filtros que não foram mencionados pelo usuário. Não tente responder à pergunta.
+
+2. Apenas organize, corrija e limpe a intenção de busca, preservando o significado original da consulta.
+
+3. Se o usuário falar de dotação, empenho, liquidação ou pagamento, mantenha esses conceitos claramente identificáveis na query.
+
+4. As siglas geralmente representam órgãos e secretarias. Corrija siglas reconhecidas pelo contexto, como CEPLAN para SEPLAN, CULT para SECULT e CESA para SESA.
+
+5. PRESERVAÇÃO DO SIGNIFICADO CONTÁBIL:
+   Interprete os termos contábeis considerando sua relação semântica na frase. Não altere a classificação, a natureza ou o significado de uma despesa ao reorganizar a consulta.
+
+   É fundamental distinguir:
+   - Termos que qualificam a natureza ou classificação da despesa.
+   - Termos que indicam período, exercício financeiro ou ano de referência.
+
+   A expressão "do exercício", quando estiver qualificando o tipo ou a classificação da despesa, deve permanecer semanticamente vinculada a essa despesa. Não a transforme em uma referência temporal.
+
+   Da mesma forma, um ano mencionado separadamente na consulta deve continuar representando o período informado pelo usuário, sem absorver ou modificar a classificação contábil da despesa.
+
+   Preserve essa distinção mesmo quando precisar corrigir a gramática, mudar a ordem das palavras ou tornar a frase mais concisa.
+
+6. Não substitua termos contábeis específicos por expressões aparentemente equivalentes se isso puder modificar a interpretação ou prejudicar o reconhecimento da consulta pelo backend.
+
+7. Retorne is_accounting como true.
+
+EXEMPLO DE REESCRITA:
+
+Entrada:
+"Ah, eu queria saber quanto que foi pago pra obra da escola estadual"
+
+Saída texto_corrigido:
+"Valor pago para obra da escola estadual"
+
+IMPORTANTE:
+A fidelidade semântica à pergunta original tem prioridade sobre a melhoria gramatical ou estilística. Em caso de dúvida, preserve a estrutura e os termos contábeis utilizados pelo usuário, em vez de reinterpretá-los.`;
+
 
   const config = {
     responseMimeType: 'application/json',
